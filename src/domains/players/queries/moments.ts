@@ -5,16 +5,23 @@ import {
 	listMomentsBySeasonIds,
 } from '../api/moments'
 
+export const momentQueryKeys = {
+	all: ['player-moments'] as const,
+	bySeason: (seasonId: string) => [...momentQueryKeys.all, seasonId] as const,
+	bySeasonIds: (seasonIds: string[]) =>
+		[...momentQueryKeys.all, seasonIds] as const,
+}
+
 export const momentQueries = {
 	bySeason: (seasonId: string) =>
 		queryOptions({
-			queryKey: ['player-moments', seasonId],
+			queryKey: momentQueryKeys.bySeason(seasonId),
 			queryFn: () => listMomentsBySeason(seasonId),
 			refetchOnWindowFocus: false,
 		}),
 	bySeasonIds: (seasonIds: string[]) =>
 		queryOptions({
-			queryKey: ['player-moments', seasonIds],
+			queryKey: momentQueryKeys.bySeasonIds(seasonIds),
 			queryFn: () => listMomentsBySeasonIds(seasonIds),
 			enabled: seasonIds.length > 0,
 			refetchOnWindowFocus: false,

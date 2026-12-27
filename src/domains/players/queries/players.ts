@@ -1,16 +1,21 @@
 import { queryOptions } from '@tanstack/react-query'
 import { createPlayerCareer, getPlayerById, listPlayers } from '../api/players'
 
+export const playerQueryKeys = {
+	all: ['players'] as const,
+	byId: (id: string) => [...playerQueryKeys.all, id] as const,
+}
+
 export const playerQueries = {
 	all: () =>
 		queryOptions({
-			queryKey: ['players'],
+			queryKey: playerQueryKeys.all,
 			queryFn: listPlayers,
 			refetchOnWindowFocus: false,
 		}),
 	byId: (id: string) =>
 		queryOptions({
-			queryKey: ['players', id],
+			queryKey: playerQueryKeys.byId(id),
 			queryFn: () => getPlayerById(id),
 			refetchOnWindowFocus: false,
 		}),
