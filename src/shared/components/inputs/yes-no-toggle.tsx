@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib/utils'
+import { ChoiceChip } from '../ui/chip'
 
 type YesNoToggleProps = {
 	value: boolean
@@ -15,30 +16,30 @@ export function YesNoToggle({
 }: YesNoToggleProps) {
 	return (
 		<div className="flex gap-2">
-			<button
-				type="button"
+			<ChoiceChip
+				selected={value}
 				onClick={() => onChange(true)}
 				className={cn(
-					'flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition-colors',
+					'flex-1 rounded-lg px-4 py-3',
 					value
 						? 'border-primary bg-primary/10 text-primary'
 						: 'border-border hover:bg-muted',
 				)}
 			>
 				{yesLabel}
-			</button>
-			<button
-				type="button"
+			</ChoiceChip>
+			<ChoiceChip
+				selected={!value}
 				onClick={() => onChange(false)}
 				className={cn(
-					'flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition-colors',
+					'flex-1 rounded-lg px-4 py-3',
 					!value
 						? 'border-primary bg-primary/10 text-primary'
 						: 'border-border hover:bg-muted',
 				)}
 			>
 				{noLabel}
-			</button>
+			</ChoiceChip>
 		</div>
 	)
 }

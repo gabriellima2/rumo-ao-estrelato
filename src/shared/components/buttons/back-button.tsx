@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { Button, ButtonSkeleton } from '../ui/button'
+import { Button } from '../ui/button'
 
 type BackButtonProps = Omit<
 	React.ComponentProps<typeof Button>,
@@ -25,8 +25,4 @@ export function BackButton({ to, params, ...props }: BackButtonProps) {
 			{...props}
 		/>
 	)
-}
-
-export function BackButtonSkeleton() {
-	return <ButtonSkeleton size="icon" />
 }

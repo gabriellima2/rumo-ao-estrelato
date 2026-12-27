@@ -1,4 +1,3 @@
-import { Skeleton } from '../ui/skeleton'
 import { cn } from '@/shared/lib/utils'
 
 export function SectionGroup({
@@ -27,11 +26,4 @@ export function SectionTitle({
 	...props
 }: React.ComponentProps<'h2'>) {
 	return <h2 className={cn('text-xl font-semibold', className)} {...props} />
-}
-
-export function SectionTitleSkeleton({
-	className,
-	...props
-}: React.ComponentProps<typeof Skeleton>) {
-	return <Skeleton className={cn('h-7 w-48', className)} {...props} />
 }

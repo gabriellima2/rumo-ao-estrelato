@@ -1,18 +1,7 @@
-import { CardSkeleton } from '../ui/card'
 import { cn } from '@/shared/lib/utils'
 
 export function CardList({ className, ...props }: React.ComponentProps<'ul'>) {
 	return <ul className={cn('space-y-4', className)} {...props} />
-}
-
-export function CardListSkeleton({ count = 4 }: { count?: number }) {
-	return (
-		<div className="space-y-4" aria-busy="true">
-			{Array.from({ length: count }, (_, i) => (
-				<CardSkeleton key={i} />
-			))}
-		</div>
-	)
 }
 
 export function CardListItem({

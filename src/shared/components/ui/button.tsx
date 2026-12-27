@@ -1,9 +1,8 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva } from 'class-variance-authority'
-import { Spinner } from './spinner'
-import { Skeleton } from './skeleton'
-import type { VariantProps } from 'class-variance-authority'
 import { cn } from '@/shared/lib/utils'
+import { Spinner } from './spinner'
+import type { VariantProps } from 'class-variance-authority'
 
 const buttonVariants = cva(
 	"group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -71,30 +70,4 @@ function Button({
 	)
 }
 
-function ButtonSkeleton({
-	size = 'default',
-	className,
-}: {
-	size?: VariantProps<typeof buttonVariants>['size']
-	className?: string
-}) {
-	return (
-		<Skeleton
-			className={cn(
-				{
-					'h-6 w-14 rounded-[min(var(--radius-md),10px)]': size === 'xs',
-					'h-7 w-16 rounded-[min(var(--radius-md),12px)]': size === 'sm',
-					'h-8 w-20': size === 'default',
-					'h-9 w-24': size === 'lg',
-					'size-6 rounded-[min(var(--radius-md),10px)]': size === 'icon-xs',
-					'size-7 rounded-[min(var(--radius-md),12px)]': size === 'icon-sm',
-					'size-8': size === 'icon',
-					'size-9': size === 'icon-lg',
-				},
-				className,
-			)}
-		/>
-	)
-}
-
-export { Button, ButtonSkeleton, buttonVariants }
+export { Button, buttonVariants }
