@@ -7,7 +7,7 @@ export function createClient() {
 
 	if (!supabaseUrl || !supabasePublishableKey) {
 		throw new Error(
-			'Supabase credentials missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.',
+			'Supabase credentials are missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.',
 		)
 	}
 
