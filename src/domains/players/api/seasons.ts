@@ -1,3 +1,4 @@
+import { createClient } from '@/integrations/supabase/client'
 import { aggregatePlayerSeasonStats } from '../utils/aggregate-player-season-stats'
 import { groupPlayerAchievements } from '../utils/group-player-achievements'
 import { getPlayerById } from './players'
@@ -17,7 +18,6 @@ import type {
 	SeasonStatsView,
 	TransferSeasonInput,
 } from './types/seasons'
-import { createClient } from '@/integrations/supabase/client'
 
 function toSeasonCore(row: PlayerSeasonEnriched): SeasonCore {
 	return {
@@ -262,15 +262,23 @@ export async function getCareerSummary(
 		...new Set(achievements.map((achievement) => achievement.player_season_id)),
 	]
 
-	const seasons = await Promise.all(
-		uniqueSeasonIds.map((id) => getSeasonById(id)),
-	)
+	const seasonById = new Map<string, { title: string; seasonNumber: number }>()
 
-	const seasonById = new Map(
-		seasons
-			.filter((s) => s !== undefined)
-			.map((s) => [s.id, { title: s.title, seasonNumber: s.season_number }]),
-	)
+	if (uniqueSeasonIds.length > 0) {
+		const { data: seasons, error: seasonsError } = await supabase
+			.from('player_seasons')
+			.select('id, title, season_number')
+			.in('id', uniqueSeasonIds)
+
+		if (seasonsError) throw seasonsError
+
+		seasons.forEach((season) => {
+			seasonById.set(season.id, {
+				title: season.title,
+				seasonNumber: season.season_number,
+			})
+		})
+	}
 
 	return {
 		stats: aggregatePlayerSeasonStats(stats),
@@ -282,16 +290,20 @@ export async function getCareerSummary(
 	}
 }
 
+function toRpcAchievements(achievements: FinalizeSeasonInput['achievements']) {
+	return achievements.map((a) => ({
+		name: a.name,
+		achievementType: a.achievementType,
+		competitionType: a.competitionType ?? null,
+	}))
+}
+
 export async function finalizeSeason(input: FinalizeSeasonInput) {
 	const supabase = createClient()
 	const { data, error } = await supabase.rpc('finalize_season', {
 		p_season_id: input.seasonId,
 		p_stats: input.stats,
-		p_achievements: input.achievements.map((a) => ({
-			name: a.name,
-			achievementType: a.achievementType,
-			competitionType: a.competitionType ?? null,
-		})),
+		p_achievements: toRpcAchievements(input.achievements),
 		p_stayed_at_club: input.stayedAtClub,
 		p_new_club_name: input.newClubName ?? undefined,
 	})
@@ -309,11 +321,7 @@ export async function transferSeason(input: TransferSeasonInput) {
 	const { data, error } = await supabase.rpc('transfer_season', {
 		p_season_id: input.seasonId,
 		p_stats: input.stats,
-		p_achievements: input.achievements.map((a) => ({
-			name: a.name,
-			achievementType: a.achievementType,
-			competitionType: a.competitionType ?? null,
-		})),
+		p_achievements: toRpcAchievements(input.achievements),
 		p_new_club_name: input.newClubName,
 	})
 

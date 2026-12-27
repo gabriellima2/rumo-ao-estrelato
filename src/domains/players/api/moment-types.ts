@@ -1,5 +1,5 @@
-import type { PlayerMomentType } from '../types/database'
 import { createClient } from '@/integrations/supabase/client'
+import type { PlayerMomentType } from '../types/database'
 
 export async function listMomentTypes(): Promise<PlayerMomentType[]> {
 	const supabase = createClient()

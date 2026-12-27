@@ -1,6 +1,6 @@
-import type { CreateMomentInput } from './types/moments'
-import type { PlayerMomentEnriched } from '../types/database'
 import { createClient } from '@/integrations/supabase/client'
+import type { PlayerMomentEnriched } from '../types/database'
+import type { CreateMomentInput } from './types/moments'
 
 export async function listMomentsBySeason(
 	seasonId: string,
