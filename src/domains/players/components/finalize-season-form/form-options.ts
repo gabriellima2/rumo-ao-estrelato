@@ -1,17 +1,9 @@
 import { formOptions } from '@tanstack/react-form'
-import type { AchievementItemValues } from './schema'
+import { seasonFormBaseDefaultValues } from '../season-form/form-options'
 
 export const finalizeSeasonFormOpts = formOptions({
 	defaultValues: {
-		appearances: '',
-		goals: '',
-		assists: '',
-		cleanSheets: '',
-		yellowCards: '',
-		redCards: '',
-		averageRating: '',
-		wonAchievements: false,
-		achievements: [] as AchievementItemValues[],
+		...seasonFormBaseDefaultValues,
 		stayedAtClub: true,
 		newClubName: '',
 	},

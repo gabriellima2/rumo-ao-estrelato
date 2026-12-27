@@ -2,15 +2,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { seasonQueries } from '@/domains/players/queries/seasons'
 import { FinalizeSeasonForm } from '@/domains/players/components/finalize-season-form'
-import { Shell, ShellContent } from '@/shared/components/dashboard/shell'
+import { SeasonFormSkeleton } from '@/domains/players/components/season-form/skeleton'
+import { BackButton } from '@/shared/components/buttons/back-button'
 import {
 	Header,
 	HeaderStart,
 	HeaderTitle,
-	HeaderTitleSkeleton,
 } from '@/shared/components/dashboard/header'
-import { BackButton } from '@/shared/components/buttons/back-button'
-import { FinalizeSeasonFormSkeleton } from '@/domains/players/components/finalize-season-form/skeleton'
+import { HeaderTitleSkeleton } from '@/shared/components/dashboard/header-title-skeleton'
+import { Shell, ShellContent } from '@/shared/components/dashboard/shell'
 import { getRouteHead } from '@/shared/lib/page-title'
 
 export const Route = createFileRoute(
@@ -28,6 +28,12 @@ function RouteComponent() {
 		throwOnError: true,
 	})
 
+	const title = seasonDetail
+		? seasonDetail.season.isCurrent
+			? 'Finalizar temporada'
+			: 'Esta temporada não pode ser finalizada'
+		: 'Temporada não encontrada'
+
 	return (
 		<Shell>
 			<ShellContent>
@@ -37,19 +43,13 @@ function RouteComponent() {
 						{isLoading ? (
 							<HeaderTitleSkeleton />
 						) : (
-							<HeaderTitle>
-								{seasonDetail
-									? seasonDetail.season.isCurrent
-										? 'Finalizar temporada'
-										: 'Esta temporada não pode ser finalizada'
-									: 'Temporada não encontrada'}
-							</HeaderTitle>
+							<HeaderTitle>{title}</HeaderTitle>
 						)}
 					</HeaderStart>
 				</Header>
 
 				{isLoading ? (
-					<FinalizeSeasonFormSkeleton />
+					<SeasonFormSkeleton />
 				) : seasonDetail ? (
 					<FinalizeSeasonForm
 						seasonId={seasonId}

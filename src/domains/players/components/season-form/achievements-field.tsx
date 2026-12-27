@@ -1,16 +1,16 @@
 import { X } from 'lucide-react'
-import { transferSeasonFormOpts } from './form-options'
-import { useTypedAppFormContext } from './form-hook'
-import { useFieldContext } from './form-context'
-import type { AchievementItemValues } from './schema'
+import { TextInput } from '@/shared/components/inputs/text-input'
+import { Button } from '@/shared/components/ui/button'
+import { ChoiceChip } from '@/shared/components/ui/chip'
 import {
 	ACHIEVEMENT_TYPE_LABELS,
 	AchievementTypes,
-} from '@/domains/players/catalog/achievement-types'
-import { COMPETITION_TYPE_OPTIONS } from '@/domains/players/catalog/competition-types'
-import { TextInput } from '@/shared/components/inputs/text-input'
-import { Button } from '@/shared/components/ui/button'
-import { cn } from '@/shared/lib/utils'
+} from '../../catalog/achievement-types'
+import { COMPETITION_TYPE_OPTIONS } from '../../catalog/competition-types'
+import { seasonFormBaseOpts } from './form-options'
+import { useTypedAppFormContext } from './form-hook'
+import { useFieldContext } from './form-context'
+import type { AchievementItemValues } from './schema'
 
 export function AchievementsField() {
 	return (
@@ -27,9 +27,8 @@ function AchievementQuickAddButtons() {
 	return (
 		<div className="flex flex-wrap gap-2">
 			{COMPETITION_TYPE_OPTIONS.map(({ value, label }) => (
-				<button
+				<ChoiceChip
 					key={value}
-					type="button"
 					onClick={() =>
 						field.pushValue({
 							achievementType: AchievementTypes.Competition,
@@ -37,16 +36,12 @@ function AchievementQuickAddButtons() {
 							name: label,
 						})
 					}
-					className={cn(
-						'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
-						'border-border hover:border-primary hover:bg-primary/5',
-					)}
+					className="border-border hover:border-primary hover:bg-primary/5"
 				>
 					{label}
-				</button>
+				</ChoiceChip>
 			))}
-			<button
-				type="button"
+			<ChoiceChip
 				onClick={() =>
 					field.pushValue({
 						achievementType: AchievementTypes.IndividualAward,
@@ -54,20 +49,17 @@ function AchievementQuickAddButtons() {
 						name: ACHIEVEMENT_TYPE_LABELS[AchievementTypes.IndividualAward],
 					})
 				}
-				className={cn(
-					'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
-					'border-border hover:border-primary hover:bg-primary/5',
-				)}
+				className="border-border hover:border-primary hover:bg-primary/5"
 			>
 				{ACHIEVEMENT_TYPE_LABELS[AchievementTypes.IndividualAward]}
-			</button>
+			</ChoiceChip>
 		</div>
 	)
 }
 
 function AchievementsList() {
 	const field = useFieldContext<AchievementItemValues[]>()
-	const form = useTypedAppFormContext(transferSeasonFormOpts)
+	const form = useTypedAppFormContext(seasonFormBaseOpts)
 
 	if (field.state.value.length === 0) {
 		return (

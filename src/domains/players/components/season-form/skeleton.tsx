@@ -4,7 +4,7 @@ import {
 	MultiStepFormSkeleton,
 } from '@/shared/components/multi-step-form/multi-step-form-skeleton'
 
-export function FinalizeSeasonFormSkeleton() {
+export function SeasonFormSkeleton() {
 	return (
 		<MultiStepForm.Content>
 			<MultiStepFormHeaderSkeleton />

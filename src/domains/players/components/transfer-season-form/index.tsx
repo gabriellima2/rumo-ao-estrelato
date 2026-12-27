@@ -1,17 +1,11 @@
 import { useRouter } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-	TRANSFER_SEASON_STEP_SCHEMAS,
-	transferSeasonFormSchema,
-} from './schema'
-import { transferSeasonFormOpts } from './form-options'
-import { useAppForm } from './form-hook'
-import type { MultiStepFormStep } from '@/shared/components/multi-step-form/multi-step-form-context'
-import type { TransferSeasonFormValues } from './schema'
-import { seasonMutations } from '@/domains/players/queries/seasons'
+	seasonMutations,
+	seasonQueryKeys,
+} from '@/domains/players/queries/seasons'
+import { momentQueryKeys } from '@/domains/players/queries/moments'
 import { MultiStepForm } from '@/shared/components/multi-step-form/multi-step-form'
-import { Input } from '@/shared/components/ui/input'
-import { NumberInput } from '@/shared/components/inputs/number-input'
 import { TextInput } from '@/shared/components/inputs/text-input'
 import { YesNoToggle } from '@/shared/components/inputs/yes-no-toggle'
 import {
@@ -22,10 +16,18 @@ import {
 } from '@/shared/components/ui/field'
 import { toast } from '@/shared/components/ui/toast'
 import {
-	toNonNegativeInteger,
-	toSeasonAverageRating,
-} from '@/shared/utils/converters'
-import { averageRatingMask } from '@/shared/utils/masks'
+	toSeasonAchievementsInput,
+	toSeasonStatsInput,
+} from '../season-form/mappers'
+import { StatsFields } from '../season-form/stats-fields'
+import { useAppForm } from '../season-form/form-hook'
+import { transferSeasonFormOpts } from './form-options'
+import {
+	TRANSFER_SEASON_STEP_SCHEMAS,
+	transferSeasonFormSchema,
+} from './schema'
+import type { TransferSeasonFormValues } from './schema'
+import type { MultiStepFormStep } from '@/shared/components/multi-step-form/multi-step-form-context'
 
 export function TransferSeasonForm({
 	currentSeasonId,
@@ -40,10 +42,12 @@ export function TransferSeasonForm({
 	const { mutateAsync: transferSeason, isPending } = useMutation({
 		mutationFn: seasonMutations.transfer,
 		onSuccess: ({ newSeasonId }) => {
-			queryClient.invalidateQueries({ queryKey: ['season-detail'] })
-			queryClient.invalidateQueries({ queryKey: ['player-seasons'] })
-			queryClient.invalidateQueries({ queryKey: ['player-career-summary'] })
-			queryClient.invalidateQueries({ queryKey: ['player-moments'] })
+			queryClient.invalidateQueries({ queryKey: seasonQueryKeys.details })
+			queryClient.invalidateQueries({ queryKey: seasonQueryKeys.byPlayers })
+			queryClient.invalidateQueries({
+				queryKey: seasonQueryKeys.careerSummaries,
+			})
+			queryClient.invalidateQueries({ queryKey: momentQueryKeys.all })
 
 			toast.add({
 				type: 'success',
@@ -74,22 +78,8 @@ export function TransferSeasonForm({
 		onSubmit: async ({ value }) => {
 			await transferSeason({
 				seasonId: currentSeasonId,
-				stats: {
-					appearances: toNonNegativeInteger(value.appearances),
-					goals: toNonNegativeInteger(value.goals),
-					assists: toNonNegativeInteger(value.assists),
-					cleanSheets: toNonNegativeInteger(value.cleanSheets),
-					yellowCards: toNonNegativeInteger(value.yellowCards),
-					redCards: toNonNegativeInteger(value.redCards),
-					averageRating: toSeasonAverageRating(value.averageRating),
-				},
-				achievements: value.achievements.map(
-					({ name, achievementType, competitionType }) => ({
-						name,
-						achievementType,
-						competitionType,
-					}),
-				),
+				stats: toSeasonStatsInput(value),
+				achievements: toSeasonAchievementsInput(value.achievements),
 				newClubName: value.newClubName,
 			})
 		},
@@ -118,278 +108,94 @@ export function TransferSeasonForm({
 			validateCurrentStep={validateCurrentStep}
 			onSubmit={form.handleSubmit}
 		>
-			<MultiStepForm.Content>
-				<MultiStepForm.Header />
+			<form.AppForm>
+				<MultiStepForm.Content>
+					<MultiStepForm.Header />
 
-				<MultiStepForm.Step id="stats">
-					<p className="text-muted-foreground mb-4 text-sm">
-						Registre as estatísticas pelo{' '}
-						<span className="text-foreground font-medium">
-							{currentClubName}
-						</span>{' '}
-						antes da transferência.
-					</p>
-					<FieldGroup className="grid gap-4 sm:grid-cols-2">
-						<form.Field
-							name="appearances"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Jogos</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="goals"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Gols</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="assists"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Assistências</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="cleanSheets"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Clean sheets</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="yellowCards"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>
-											Cartões amarelos
-										</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="redCards"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>
-											Cartões vermelhos
-										</FieldLabel>
-										<NumberInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-						<form.Field
-							name="averageRating"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Nota média</FieldLabel>
-										<Input
-											id={field.name}
-											name={field.name}
-											type="text"
-											inputMode="decimal"
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={(value) =>
-												field.handleChange(averageRatingMask(value))
-											}
-											placeholder="0,0"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-					</FieldGroup>
-				</MultiStepForm.Step>
+					<MultiStepForm.Step id="stats">
+						<p className="text-muted-foreground mb-4 text-sm">
+							Registre as estatísticas pelo{' '}
+							<span className="text-foreground font-medium">
+								{currentClubName}
+							</span>{' '}
+							antes da transferência.
+						</p>
+						<StatsFields />
+					</MultiStepForm.Step>
 
-				<MultiStepForm.Step id="achievements">
-					<FieldGroup>
-						<form.Field
-							name="wonAchievements"
-							children={(field) => (
-								<Field>
-									<FieldLabel>Ganhou títulos neste clube?</FieldLabel>
-									<YesNoToggle
-										value={field.state.value}
-										onChange={(value) => {
-											field.handleChange(value)
-											if (!value) {
-												form.setFieldValue('achievements', [])
-											}
-										}}
-									/>
-								</Field>
-							)}
-						/>
+					<MultiStepForm.Step id="achievements">
+						<FieldGroup>
+							<form.Field
+								name="wonAchievements"
+								children={(field) => (
+									<Field>
+										<FieldLabel>Ganhou títulos neste clube?</FieldLabel>
+										<YesNoToggle
+											value={field.state.value}
+											onChange={(value) => {
+												field.handleChange(value)
+												if (!value) {
+													form.setFieldValue('achievements', [])
+												}
+											}}
+										/>
+									</Field>
+								)}
+							/>
 
-						<form.Subscribe
-							selector={(state) => state.values.wonAchievements}
-							children={(wonAchievements) =>
-								wonAchievements ? (
-									<form.AppForm>
+							<form.Subscribe
+								selector={(state) => state.values.wonAchievements}
+								children={(wonAchievements) =>
+									wonAchievements ? (
 										<form.AppField name="achievements" mode="array">
 											{(field) => <field.AchievementsField />}
 										</form.AppField>
-									</form.AppForm>
-								) : null
-							}
-						/>
-					</FieldGroup>
-				</MultiStepForm.Step>
+									) : null
+								}
+							/>
+						</FieldGroup>
+					</MultiStepForm.Step>
 
-				<MultiStepForm.Step id="new-club">
-					<FieldGroup>
-						<p className="text-muted-foreground mb-2 text-sm">
-							Saindo do{' '}
-							<span className="text-foreground font-medium">
-								{currentClubName}
-							</span>
-							. Informe o novo clube para continuar a temporada.
-						</p>
-						<form.Field
-							name="newClubName"
-							children={(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>
-											Nome do novo clube
-										</FieldLabel>
-										<TextInput
-											id={field.name}
-											name={field.name}
-											isInvalid={isInvalid}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onValueChange={field.handleChange}
-											placeholder="Ex: Barcelona"
-										/>
-										<FieldError
-											isInvalid={isInvalid}
-											errors={field.state.meta.errors}
-										/>
-									</Field>
-								)
-							}}
-						/>
-					</FieldGroup>
-				</MultiStepForm.Step>
-			</MultiStepForm.Content>
+					<MultiStepForm.Step id="new-club">
+						<FieldGroup>
+							<p className="text-muted-foreground mb-2 text-sm">
+								Saindo do{' '}
+								<span className="text-foreground font-medium">
+									{currentClubName}
+								</span>
+								. Informe o novo clube para continuar a temporada.
+							</p>
+							<form.Field
+								name="newClubName"
+								children={(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid
+									return (
+										<Field data-invalid={isInvalid}>
+											<FieldLabel htmlFor={field.name}>
+												Nome do novo clube
+											</FieldLabel>
+											<TextInput
+												id={field.name}
+												name={field.name}
+												isInvalid={isInvalid}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onValueChange={field.handleChange}
+												placeholder="Ex: Barcelona"
+											/>
+											<FieldError
+												isInvalid={isInvalid}
+												errors={field.state.meta.errors}
+											/>
+										</Field>
+									)
+								}}
+							/>
+						</FieldGroup>
+					</MultiStepForm.Step>
+				</MultiStepForm.Content>
+			</form.AppForm>
 
 			<form.Subscribe
 				selector={(state) => [state.isSubmitting]}

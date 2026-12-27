@@ -1,55 +1,29 @@
 import z from 'zod'
 
-import { CompetitionTypes } from '../../catalog/competition-types'
-import { AchievementTypes } from '../../catalog/achievement-types'
-import {
-	averageRatingStat,
-	nonNegativeStat,
-} from '../../validation/stat-field-zod'
-
-const achievementItemSchema = z.object({
-	name: z.string().trim().min(1, 'Nome obrigatório'),
-	achievementType: z.enum(Object.values(AchievementTypes)),
-	competitionType: z.enum(Object.values(CompetitionTypes)).nullable(),
-})
-
-const statsStepSchema = z.object({
-	appearances: nonNegativeStat('Informe os jogos'),
-	goals: nonNegativeStat('Informe os gols'),
-	assists: nonNegativeStat('Informe as assistências'),
-	cleanSheets: nonNegativeStat('Informe os clean sheets'),
-	yellowCards: nonNegativeStat('Informe os cartões amarelos'),
-	redCards: nonNegativeStat('Informe os cartões vermelhos'),
-	averageRating: averageRatingStat('Informe a nota média'),
-})
-
-const achievementsStepSchema = z.object({
-	wonAchievements: z.boolean(),
-	achievements: z.array(achievementItemSchema),
-})
+import { VALIDATION_MESSAGES } from '@/shared/validation-messages'
+import { achievementsStepSchema, statsStepSchema } from '../season-form/schema'
 
 const nextSeasonStepSchema = z
 	.object({
 		stayedAtClub: z.boolean(),
-		newClubName: z.string(),
+		newClubName: z.string().trim(),
 	})
 	.superRefine((value, ctx) => {
-		if (!value.stayedAtClub && !value.newClubName.trim()) {
+		if (value.stayedAtClub) return
+
+		if (!value.newClubName) {
 			ctx.addIssue({
 				code: 'custom',
-				message: 'Nome do novo clube é obrigatório',
+				message: VALIDATION_MESSAGES.required,
 				path: ['newClubName'],
 			})
+			return
 		}
 
-		if (
-			!value.stayedAtClub &&
-			value.newClubName.trim().length > 0 &&
-			value.newClubName.trim().length < 2
-		) {
+		if (value.newClubName.length < 2) {
 			ctx.addIssue({
 				code: 'custom',
-				message: 'Mínimo de 2 caracteres',
+				message: VALIDATION_MESSAGES.minLength(2),
 				path: ['newClubName'],
 			})
 		}
@@ -66,4 +40,4 @@ export const FINALIZE_SEASON_STEP_SCHEMAS = {
 } as const
 
 export type FinalizeSeasonFormValues = z.infer<typeof finalizeSeasonFormSchema>
-export type AchievementItemValues = z.infer<typeof achievementItemSchema>
+export type { AchievementItemValues } from '../season-form/schema'
