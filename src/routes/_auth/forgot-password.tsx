@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { ForgotPasswordForm } from '@/shared/components/forgot-password-form'
+import { ForgotPasswordForm } from '@/domains/auth/components/forgot-password-form'
+import { AuthPage } from '@/domains/auth/components/auth-page'
 import { getRouteHead } from '@/shared/lib/page-title'
 
 export const Route = createFileRoute('/_auth/forgot-password')({
@@ -10,10 +11,8 @@ export const Route = createFileRoute('/_auth/forgot-password')({
 
 function ForgotPassword() {
 	return (
-		<div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-			<div className="w-full max-w-sm">
-				<ForgotPasswordForm />
-			</div>
-		</div>
+		<AuthPage>
+			<ForgotPasswordForm />
+		</AuthPage>
 	)
 }

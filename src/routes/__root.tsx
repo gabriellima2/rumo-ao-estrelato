@@ -6,13 +6,14 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
+import { APP_NAME } from '@/shared/lib/page-title'
+import { Toaster } from '@/shared/components/ui/toast'
+import { AuthProvider } from '@/domains/auth/auth-context'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
-import { APP_NAME } from '@/shared/lib/page-title'
-import { Toaster } from '@/shared/components/ui/toast'
 
 interface MyRouterContext {
 	queryClient: QueryClient
@@ -49,7 +50,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				{children}
+				<AuthProvider>{children}</AuthProvider>
 				<Toaster />
 				<TanStackDevtools
 					config={{

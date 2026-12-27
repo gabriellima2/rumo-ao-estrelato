@@ -1,12 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/shared/components/ui/card'
+import { AuthCard } from '@/domains/auth/components/auth-card'
+import { AuthPage } from '@/domains/auth/components/auth-page'
 import { getRouteHead } from '@/shared/lib/page-title'
 
 export const Route = createFileRoute('/_auth/sign-up-success')({
@@ -16,25 +11,16 @@ export const Route = createFileRoute('/_auth/sign-up-success')({
 
 function SignUpSuccess() {
 	return (
-		<div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-			<div className="w-full max-w-sm">
-				<div className="flex flex-col gap-6">
-					<Card>
-						<CardHeader>
-							<CardTitle className="text-2xl">
-								Thank you for signing up!
-							</CardTitle>
-							<CardDescription>Check your email to confirm</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<p className="text-muted-foreground text-sm">
-								You&apos;ve successfully signed up. Please check your email to
-								confirm your account before signing in.
-							</p>
-						</CardContent>
-					</Card>
-				</div>
-			</div>
-		</div>
+		<AuthPage>
+			<AuthCard
+				title="Obrigado por se cadastrar!"
+				description="Verifique seu e-mail para confirmar"
+			>
+				<p className="text-muted-foreground text-sm">
+					Você se cadastrou com sucesso. Verifique seu e-mail para confirmar sua
+					conta antes de entrar.
+				</p>
+			</AuthCard>
+		</AuthPage>
 	)
 }

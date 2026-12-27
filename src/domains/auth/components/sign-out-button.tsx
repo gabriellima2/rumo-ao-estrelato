@@ -3,9 +3,9 @@
 import { LogOutIcon } from 'lucide-react'
 import { useRouter } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
-import { Button } from '../ui/button'
-import { toast } from '../ui/toast'
-import { createClient } from '@/integrations/supabase/client'
+import { Button } from '@/shared/components/ui/button'
+import { toast } from '@/shared/components/ui/toast'
+import { useAuth } from '../auth-context'
 
 type SignOutButtonProps = Omit<
 	React.ComponentProps<typeof Button>,
@@ -14,14 +14,10 @@ type SignOutButtonProps = Omit<
 
 export function SignOutButton(props: SignOutButtonProps) {
 	const { navigate } = useRouter()
+	const { signOut } = useAuth()
 
-	function signOutFn() {
-		const supabase = createClient()
-		return supabase.auth.signOut()
-	}
-
-	const { mutateAsync: signOut, isPending } = useMutation({
-		mutationFn: signOutFn,
+	const { mutateAsync: signOutMutation, isPending } = useMutation({
+		mutationFn: signOut,
 		onSuccess: () => {
 			navigate({ to: '/login' })
 		},
@@ -37,7 +33,7 @@ export function SignOutButton(props: SignOutButtonProps) {
 		<Button
 			title="Sair"
 			variant="ghost"
-			onClick={() => signOut()}
+			onClick={() => signOutMutation()}
 			isLoading={isPending}
 			{...props}
 		>
