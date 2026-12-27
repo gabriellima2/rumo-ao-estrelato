@@ -1,38 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, createFileRoute } from '@tanstack/react-router'
-import {
-	PlayerCareerStatsCard,
-	PlayerCareerStatsCardSkeleton,
-} from '@/domains/players/components/cards/player-career-stats-card'
-import {
-	PlayerCareerAchievements,
-	PlayerCareerAchievementsSkeleton,
-} from '@/domains/players/components/player-career-achievements'
+import { createFileRoute } from '@tanstack/react-router'
 import { playerQueries } from '@/domains/players/queries/players'
-import { seasonQueries } from '@/domains/players/queries/seasons'
 import { Shell, ShellContent } from '@/shared/components/dashboard/shell'
 import {
 	Header,
 	HeaderStart,
 	HeaderTitle,
-	HeaderTitleSkeleton,
 } from '@/shared/components/dashboard/header'
+import { HeaderTitleSkeleton } from '@/shared/components/dashboard/header-title-skeleton'
 import { BackButton } from '@/shared/components/buttons/back-button'
-import { PlayerSeasonCard } from '@/domains/players/components/cards/player-season-card'
-import {
-	CardList,
-	CardListEmpty,
-	CardListItem,
-	CardListSkeleton,
-} from '@/shared/components/dashboard/card-list'
-import {
-	Section,
-	SectionGroup,
-	SectionHeader,
-	SectionTitle,
-	SectionTitleSkeleton,
-} from '@/shared/components/dashboard/section'
-import { PlayerCareerSummaryHelp } from '@/domains/players/components/player-career-summary-help'
+import { PlayerCareerSummary } from '@/domains/players/components/player-career-summary'
+import { CareerSummarySkeleton } from '@/domains/players/components/player-career-summary-skeleton'
+import { PlayerSeasons } from '@/domains/players/components/player-seasons'
+import { PlayerSeasonsSkeleton } from '@/domains/players/components/player-seasons-skeleton'
 import { getRouteHead } from '@/shared/lib/page-title'
 
 export const Route = createFileRoute('/_protected/players/$playerId')({
@@ -73,110 +53,11 @@ function RouteComponent() {
 					</>
 				) : player ? (
 					<>
-						<CareerSummary playerId={playerId} />
+						<PlayerCareerSummary playerId={playerId} />
 						<PlayerSeasons playerId={playerId} />
 					</>
 				) : null}
 			</ShellContent>
 		</Shell>
-	)
-}
-
-function CareerSummarySkeleton() {
-	return (
-		<SectionGroup>
-			<Section>
-				<SectionTitleSkeleton />
-				<PlayerCareerStatsCardSkeleton />
-			</Section>
-			<Section>
-				<SectionTitleSkeleton />
-				<PlayerCareerAchievementsSkeleton />
-			</Section>
-		</SectionGroup>
-	)
-}
-
-function CareerSummary({ playerId }: { playerId: string }) {
-	const { data: careerSummary, isLoading: isLoadingCareerSummary } = useQuery({
-		...seasonQueries.careerSummary(playerId),
-		throwOnError: true,
-	})
-
-	if (isLoadingCareerSummary) {
-		return <CareerSummarySkeleton />
-	}
-
-	if (!careerSummary) {
-		return null
-	}
-
-	return (
-		<SectionGroup>
-			<Section>
-				<SectionHeader>
-					<SectionTitle>Estatísticas gerais</SectionTitle>
-					<PlayerCareerSummaryHelp />
-				</SectionHeader>
-				<PlayerCareerStatsCard stats={careerSummary.stats} />
-			</Section>
-
-			<Section>
-				<SectionTitle>Títulos conquistados</SectionTitle>
-				<PlayerCareerAchievements
-					achievementGroups={careerSummary.achievementGroups}
-				/>
-			</Section>
-		</SectionGroup>
-	)
-}
-
-function PlayerSeasonsSkeleton() {
-	return (
-		<Section>
-			<SectionTitleSkeleton />
-			<CardListSkeleton count={2} />
-		</Section>
-	)
-}
-
-function PlayerSeasons({ playerId }: { playerId: string }) {
-	const { data: playerSeasons, isLoading: isLoadingPlayerSeasons } = useQuery({
-		...seasonQueries.byPlayer(playerId),
-		throwOnError: true,
-	})
-
-	if (isLoadingPlayerSeasons) {
-		return <PlayerSeasonsSkeleton />
-	}
-
-	if (!playerSeasons) {
-		return null
-	}
-
-	return (
-		<Section>
-			<SectionTitle>Temporadas</SectionTitle>
-			{playerSeasons.length > 0 ? (
-				<CardList>
-					{playerSeasons.map((season) => (
-						<CardListItem key={season.id}>
-							<Link
-								to="/players/seasons/$seasonId"
-								params={{ seasonId: season.id }}
-							>
-								<PlayerSeasonCard
-									isCurrent={season.isCurrent}
-									title={season.title}
-									playerClubName={season.playerClubName}
-								/>
-							</Link>
-						</CardListItem>
-					))}
-				</CardList>
-			) : (
-				<CardListEmpty align="left">Nenhuma temporada encontrada</CardListEmpty>
-			)}
-		</Section>
 	)
 }

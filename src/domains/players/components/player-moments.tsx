@@ -1,11 +1,10 @@
-import { PlayerMomentCard } from './cards/player-moment-card'
-import type { PlayerMomentEnriched } from '../types'
 import {
 	CardList,
 	CardListEmpty,
 	CardListItem,
-	CardListSkeleton,
 } from '@/shared/components/dashboard/card-list'
+import { PlayerMomentCard } from './cards/player-moment-card'
+import type { PlayerMomentEnriched } from '../types'
 
 type PlayerMomentsProps = {
 	moments: PlayerMomentEnriched[]
@@ -29,8 +28,4 @@ export function PlayerMoments({ moments }: PlayerMomentsProps) {
 			)}
 		</>
 	)
-}
-
-export function PlayerMomentsSkeleton() {
-	return <CardListSkeleton count={2} />
 }

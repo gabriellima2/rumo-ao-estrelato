@@ -1,20 +1,11 @@
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
-import type { PlayerCareerAchievementGroup } from '../utils/group-player-achievements'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/shared/components/ui/card'
-import { cn } from '@/shared/lib/utils'
+import { ExpandableCard } from '@/shared/components/dashboard/expandable-card'
 import {
 	CardList,
 	CardListEmpty,
 	CardListItem,
-	CardListSkeleton,
 } from '@/shared/components/dashboard/card-list'
+import type { PlayerCareerAchievementGroup } from '../utils/group-player-achievements'
 
 type PlayerCareerAchievementsProps = {
 	achievementGroups: PlayerCareerAchievementGroup[]
@@ -40,35 +31,12 @@ export function PlayerCareerAchievements({
 
 				return (
 					<CardListItem key={group.key}>
-						<button
-							type="button"
-							className="w-full text-left"
-							onClick={() => toggleGroup(group.key)}
-							aria-expanded={isExpanded}
+						<ExpandableCard
+							title={group.label}
+							description={`${group.count} ${group.count === 1 ? 'título' : 'títulos'}`}
+							isExpanded={isExpanded}
+							onToggle={() => toggleGroup(group.key)}
 						>
-							<Card
-								className={cn(
-									'flex flex-row items-center justify-between gap-4',
-									isExpanded && 'border-primary/40',
-								)}
-							>
-								<CardHeader className="flex-1">
-									<CardTitle>{group.label}</CardTitle>
-									<CardDescription>
-										{group.count} {group.count === 1 ? 'título' : 'títulos'}
-									</CardDescription>
-								</CardHeader>
-								<CardContent>
-									<ChevronDown
-										className={cn(
-											'transition-transform duration-200',
-											isExpanded && 'rotate-180',
-										)}
-									/>
-								</CardContent>
-							</Card>
-						</button>
-						{isExpanded ? (
 							<ul className="mt-2 ml-3 space-y-2 border-l pl-4">
 								{group.items.map((item) => (
 									<li key={item.id} className="bg-card rounded-lg border p-3">
@@ -79,14 +47,10 @@ export function PlayerCareerAchievements({
 									</li>
 								))}
 							</ul>
-						) : null}
+						</ExpandableCard>
 					</CardListItem>
 				)
 			})}
 		</CardList>
 	)
-}
-
-export function PlayerCareerAchievementsSkeleton() {
-	return <CardListSkeleton count={2} />
 }

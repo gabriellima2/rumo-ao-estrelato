@@ -1,13 +1,6 @@
-import { ChevronRightIcon } from 'lucide-react'
-import type { PlayerPosition } from '@/domains/players/catalog/positions'
 import { getPlayerPositionLabel } from '@/domains/players/catalog/positions'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/shared/components/ui/card'
+import { NavigationCard } from '@/shared/components/dashboard/navigation-card'
+import type { PlayerPosition } from '@/domains/players/catalog/positions'
 
 type PlayerCardProps = {
 	firstName: string
@@ -17,16 +10,13 @@ type PlayerCardProps = {
 
 export function PlayerCard({ firstName, lastName, position }: PlayerCardProps) {
 	return (
-		<Card className="flex flex-row items-center justify-between gap-4">
-			<CardHeader className="flex-1">
-				<CardTitle>
+		<NavigationCard
+			title={
+				<>
 					{firstName} {lastName}
-				</CardTitle>
-				<CardDescription>{getPlayerPositionLabel(position)}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<ChevronRightIcon aria-hidden />
-			</CardContent>
-		</Card>
+				</>
+			}
+			description={getPlayerPositionLabel(position)}
+		/>
 	)
 }

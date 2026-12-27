@@ -1,12 +1,4 @@
-import { ChevronRightIcon } from 'lucide-react'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/shared/components/ui/card'
-import { cn } from '@/shared/lib/utils'
+import { NavigationCard } from '@/shared/components/dashboard/navigation-card'
 
 type PlayerSeasonCardProps = {
 	isCurrent: boolean
@@ -20,20 +12,14 @@ export function PlayerSeasonCard({
 	playerClubName,
 }: PlayerSeasonCardProps) {
 	return (
-		<Card
-			className={cn('flex flex-row items-center justify-between gap-4', {
-				'bg-accent text-accent-foreground': isCurrent,
-			})}
-		>
-			<CardHeader className="flex-1">
-				<CardTitle>
+		<NavigationCard
+			title={
+				<>
 					{title} {isCurrent ? '(Atual)' : ''}
-				</CardTitle>
-				<CardDescription>{playerClubName}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<ChevronRightIcon aria-hidden />
-			</CardContent>
-		</Card>
+				</>
+			}
+			description={playerClubName}
+			className={isCurrent ? 'bg-accent text-accent-foreground' : undefined}
+		/>
 	)
 }

@@ -1,12 +1,11 @@
 import { useMemo } from 'react'
-import type { SeasonDetail } from '../api/types/seasons'
 import {
 	Card,
 	CardDescription,
 	CardHeader,
-	CardSkeleton,
 	CardTitle,
 } from '@/shared/components/ui/card'
+import type { SeasonDetail } from '../api/types/seasons'
 
 type PlayerSeasonInfoProps = {
 	seasonDetail: SeasonDetail
@@ -57,13 +56,5 @@ export function PlayerSeasonInfo({ seasonDetail }: PlayerSeasonInfoProps) {
 				) : null}
 			</CardHeader>
 		</Card>
-	)
-}
-
-export function PlayerSeasonInfoSkeleton() {
-	return (
-		<div className="flex flex-col gap-3">
-			<CardSkeleton className="h-20" />
-		</div>
 	)
 }

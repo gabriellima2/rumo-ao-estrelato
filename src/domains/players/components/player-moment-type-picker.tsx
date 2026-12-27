@@ -1,6 +1,7 @@
+import { ChoiceChip } from '@/shared/components/ui/chip'
+import { cn } from '@/shared/lib/utils'
 import { PlayerMomentTypeIcon } from './player-moment-type-icon'
 import type { PlayerMomentType } from '../types'
-import { cn } from '@/shared/lib/utils'
 
 type PlayerMomentTypePickerProps = {
 	types: PlayerMomentType[]
@@ -19,12 +20,12 @@ export function PlayerMomentTypePicker({
 				const isSelected = value === type.id
 
 				return (
-					<button
+					<ChoiceChip
 						key={type.id}
-						type="button"
+						selected={isSelected}
 						onClick={() => onChange(type.id)}
 						className={cn(
-							'flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
+							'flex items-center gap-2',
 							isSelected
 								? 'border-transparent text-white'
 								: 'border-border bg-background text-foreground hover:bg-muted',
@@ -37,7 +38,7 @@ export function PlayerMomentTypePicker({
 							style={isSelected ? undefined : { color: type.color }}
 						/>
 						{type.name}
-					</button>
+					</ChoiceChip>
 				)
 			})}
 		</div>
